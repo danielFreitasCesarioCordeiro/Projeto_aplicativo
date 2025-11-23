@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembrete de Pagamentos e Aniversários</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="logo (2).png" alt="Vida Ativa Pilates" class="logo">
+            <h1>📅 Lembretes</h1>
+            <p>Nunca mais esqueça pagamentos e aniversários</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="pagamentos">💰 Pagamentos</button>
+            <button class="tab-btn" data-tab="aniversarios">🎂 Aniversários</button>
+        </div>
+
+        <!-- Seção de Pagamentos -->
+        <div id="pagamentos" class="tab-content active">
+            <div class="add-form">
+                <h2>Adicionar Pagamento</h2>
+                <input type="text" id="pagamento-descricao" placeholder="Descrição (ex: Aluguel)">
+                <input type="number" id="pagamento-dia" placeholder="Dia do mês (1-31)" min="1" max="31">
+                <input type="number" id="pagamento-valor" placeholder="Valor (opcional)" step="0.01">
+                <button onclick="adicionarPagamento()">Adicionar</button>
+            </div>
+
+            <div class="alertas" id="alertas-pagamentos"></div>
+
+            <div class="lista">
+                <h3>Meus Pagamentos</h3>
+                <div id="lista-pagamentos"></div>
+            </div>
+        </div>
+
+        <!-- Seção de Aniversários -->
+        <div id="aniversarios" class="tab-content">
+            <div class="add-form">
+                <h2>Adicionar Aniversário</h2>
+                <input type="text" id="aniversario-nome" placeholder="Nome da pessoa">
+                <input type="date" id="aniversario-data">
+                <button onclick="adicionarAniversario()">Adicionar</button>
+            </div>
+
+            <div class="alertas" id="alertas-aniversarios"></div>
+
+            <div class="lista">
+                <h3>Aniversários</h3>
+                <div id="lista-aniversarios"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
