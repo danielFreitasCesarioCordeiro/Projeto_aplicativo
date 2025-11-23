@@ -85,7 +85,10 @@ function adicionarRecebimento() {
     const valor = parseFloat(document.getElementById('recebimento-valor').value);
     const tipo = document.getElementById('recebimento-tipo').value;
     const pagador = document.getElementById('recebimento-pagador').value.trim();
+    const telefone = document.getElementById('recebimento-telefone').value.trim();
+    const email = document.getElementById('recebimento-email').value.trim();
     const recorrente = document.getElementById('recebimento-recorrente').checked;
+    const notificar = document.getElementById('recebimento-notificar').checked;
     
     if (!descricao || !dia || dia < 1 || dia > 31) {
         alert('Por favor, preencha a descrição e um dia válido (1-31)');
@@ -109,7 +112,10 @@ function adicionarRecebimento() {
         valor: valor,
         tipo: tipo,
         pagador: pagador || null,
+        telefone: telefone || null,
+        email: email || null,
         recorrente: recorrente,
+        notificar: notificar,
         recebido: false,
         dataRecebimento: null
     };
@@ -123,7 +129,10 @@ function adicionarRecebimento() {
     document.getElementById('recebimento-valor').value = '';
     document.getElementById('recebimento-tipo').value = '';
     document.getElementById('recebimento-pagador').value = '';
+    document.getElementById('recebimento-telefone').value = '';
+    document.getElementById('recebimento-email').value = '';
     document.getElementById('recebimento-recorrente').checked = true;
+    document.getElementById('recebimento-notificar').checked = true;
     
     atualizarInterface();
 }
@@ -146,7 +155,84 @@ function marcarComoRecebido(id) {
         
         // Mostrar mensagem de sucesso
         alert(`✅ Recebimento de ${recebimento.descricao} marcado como recebido!\nValor: R$ ${recebimento.valor.toFixed(2)}`);
+        
+        // Enviar notificação se configurado
+        if (recebimento.notificar) {
+            enviarNotificacaoRecebimento(recebimento);
+        }
     }
+}
+
+function enviarNotificacaoRecebimento(recebimento) {
+    const hoje = new Date();
+    const dataFormatada = hoje.toLocaleDateString('pt-BR');
+    const horaFormatada = hoje.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    
+    const emojiTipo = obterEmojiTipoRecebimento(recebimento.tipo);
+    const tipoTexto = obterTextoTipoRecebimento(recebimento.tipo);
+    
+    let mensagem = `✅ *RECEBIMENTO CONFIRMADO* ✅\n\n` +
+                    `${emojiTipo} *${recebimento.descricao}*\n` +
+                    `💵 Valor: R$ ${recebimento.valor.toFixed(2)}\n` +
+                    `📄 Tipo: ${tipoTexto}\n`;
+    
+    if (recebimento.pagador) {
+        mensagem += `👤 Pagador: ${recebimento.pagador}\n`;
+    }
+    
+    mensagem += `📅 Data: ${dataFormatada}\n` +
+                `⏰ Hora: ${horaFormatada}\n\n` +
+                `🎉 Recebimento registrado com sucesso!`;
+    
+    // Enviar por WhatsApp se tiver telefone
+    if (recebimento.telefone) {
+        enviarWhatsAppRecebimento(recebimento.telefone, mensagem);
+    }
+    
+    // Enviar por email se tiver email
+    if (recebimento.email) {
+        enviarEmailRecebimento(recebimento.email, recebimento, dataFormatada, horaFormatada);
+    }
+    
+    // Notificação do navegador
+    mostrarNotificacao('💰 Recebimento Confirmado', `${recebimento.descricao} - R$ ${recebimento.valor.toFixed(2)}`);
+}
+
+function enviarWhatsAppRecebimento(telefone, mensagem) {
+    const telefoneFormatado = telefone.replace(/\D/g, '');
+    const mensagemCodificada = encodeURIComponent(mensagem);
+    
+    // Abrir WhatsApp
+    setTimeout(() => {
+        window.open(`https://wa.me/55${telefoneFormatado}?text=${mensagemCodificada}`, '_blank');
+    }, 500);
+}
+
+function enviarEmailRecebimento(email, recebimento, dataFormatada, horaFormatada) {
+    const emojiTipo = obterEmojiTipoRecebimento(recebimento.tipo);
+    const tipoTexto = obterTextoTipoRecebimento(recebimento.tipo);
+    
+    const assunto = `✅ Recebimento Confirmado - ${recebimento.descricao}`;
+    let corpo = `RECEBIMENTO CONFIRMADO\n\n` +
+                 `${emojiTipo} ${recebimento.descricao}\n` +
+                 `Valor: R$ ${recebimento.valor.toFixed(2)}\n` +
+                 `Tipo: ${tipoTexto}\n`;
+    
+    if (recebimento.pagador) {
+        corpo += `Pagador: ${recebimento.pagador}\n`;
+    }
+    
+    corpo += `Data: ${dataFormatada}\n` +
+             `Hora: ${horaFormatada}\n\n` +
+             `Recebimento registrado com sucesso no seu sistema de controle financeiro!`;
+    
+    const assuntoCodificado = encodeURIComponent(assunto);
+    const corpoCodificado = encodeURIComponent(corpo);
+    
+    // Abrir cliente de email
+    setTimeout(() => {
+        window.open(`mailto:${email}?subject=${assuntoCodificado}&body=${corpoCodificado}`, '_blank');
+    }, 1500);
 }
 
 function desmarcarRecebido(id) {

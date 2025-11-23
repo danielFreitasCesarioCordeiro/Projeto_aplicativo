@@ -61,10 +61,16 @@
                     <option value="outro">💰 Outro</option>
                 </select>
                 <input type="text" id="recebimento-pagador" placeholder="Pagador (opcional)">
+                <input type="tel" id="recebimento-telefone" placeholder="Seu telefone/WhatsApp (para notificações)">
+                <input type="email" id="recebimento-email" placeholder="Seu email (para notificações)">
                 <div class="checkbox-group">
                     <label>
                         <input type="checkbox" id="recebimento-recorrente" checked>
                         <span>Recebimento recorrente (todo mês)</span>
+                    </label>
+                    <label>
+                        <input type="checkbox" id="recebimento-notificar" checked>
+                        <span>🔔 Notificar quando receber</span>
                     </label>
                 </div>
                 <button onclick="adicionarRecebimento()">Adicionar</button>
