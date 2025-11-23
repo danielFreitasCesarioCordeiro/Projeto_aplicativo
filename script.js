@@ -7,6 +7,8 @@ document.addEventListener('DOMContentLoaded', function() {
     inicializarTabs();
     atualizarInterface();
     verificarNotificacoes();
+    verificarMensagensPendentes();
+    criarBotaoEnvioAutomatico();
 });
 
 // Sistema de Tabs
@@ -33,6 +35,8 @@ function adicionarPagamento() {
     const descricao = document.getElementById('pagamento-descricao').value.trim();
     const dia = parseInt(document.getElementById('pagamento-dia').value);
     const valor = parseFloat(document.getElementById('pagamento-valor').value);
+    const telefone = document.getElementById('pagamento-telefone').value.trim();
+    const email = document.getElementById('pagamento-email').value.trim();
     
     if (!descricao || !dia || dia < 1 || dia > 31) {
         alert('Por favor, preencha a descrição e um dia válido (1-31)');
@@ -43,7 +47,9 @@ function adicionarPagamento() {
         id: Date.now(),
         descricao: descricao,
         dia: dia,
-        valor: valor || null
+        valor: valor || null,
+        telefone: telefone || null,
+        email: email || null
     };
     
     pagamentos.push(pagamento);
@@ -53,6 +59,8 @@ function adicionarPagamento() {
     document.getElementById('pagamento-descricao').value = '';
     document.getElementById('pagamento-dia').value = '';
     document.getElementById('pagamento-valor').value = '';
+    document.getElementById('pagamento-telefone').value = '';
+    document.getElementById('pagamento-email').value = '';
     
     atualizarInterface();
 }
@@ -73,16 +81,32 @@ function salvarPagamentos() {
 function adicionarAniversario() {
     const nome = document.getElementById('aniversario-nome').value.trim();
     const data = document.getElementById('aniversario-data').value;
+    const parentesco = document.getElementById('aniversario-parentesco').value;
+    const telefone = document.getElementById('aniversario-telefone').value.trim();
+    const email = document.getElementById('aniversario-email').value.trim();
     
     if (!nome || !data) {
         alert('Por favor, preencha o nome e a data');
         return;
     }
     
+    if (!parentesco) {
+        alert('Por favor, selecione o parentesco');
+        return;
+    }
+    
+    if (!telefone && !email) {
+        alert('Por favor, preencha pelo menos um contato (telefone ou email)');
+        return;
+    }
+    
     const aniversario = {
         id: Date.now(),
         nome: nome,
-        data: data
+        data: data,
+        parentesco: parentesco,
+        telefone: telefone || null,
+        email: email || null
     };
     
     aniversarios.push(aniversario);
@@ -91,6 +115,9 @@ function adicionarAniversario() {
     // Limpar campos
     document.getElementById('aniversario-nome').value = '';
     document.getElementById('aniversario-data').value = '';
+    document.getElementById('aniversario-parentesco').value = '';
+    document.getElementById('aniversario-telefone').value = '';
+    document.getElementById('aniversario-email').value = '';
     
     atualizarInterface();
 }
@@ -240,13 +267,24 @@ function atualizarListaAniversarios() {
             textoDias = `${dias} dias`;
         }
         
+        const parentescoEmoji = obterEmojiParentesco(a.parentesco);
+        const parentescoTexto = obterTextoParentesco(a.parentesco);
+        
+        const botoesContato = `
+            <div class="botoes-contato">
+                ${a.telefone ? `<button class="btn-whatsapp" onclick="enviarWhatsApp('${a.telefone}', '${a.nome}', 'aniversario', ${dias}, '${a.parentesco}')" title="Enviar mensagem WhatsApp">💬 WhatsApp</button>` : ''}
+                ${a.email ? `<button class="btn-email" onclick="enviarEmail('${a.email}', '${a.nome}', 'aniversario', ${dias}, '${a.parentesco}')" title="Enviar email">✉️ Email</button>` : ''}
+            </div>
+        `;
+        
         return `
             <div class="item">
                 <div class="item-info">
-                    <div class="item-titulo">${a.nome}</div>
+                    <div class="item-titulo">${parentescoEmoji} ${a.nome}</div>
                     <div class="item-detalhes">
-                        ${formatarData(a.data)} • ${idade} anos
+                        ${parentescoTexto} • ${formatarData(a.data)} • ${idade} anos
                     </div>
+                    ${(a.telefone || a.email) ? botoesContato : ''}
                 </div>
                 <span class="item-dias ${classeUrgencia}">${textoDias}</span>
                 <button class="btn-remover" onclick="removerAniversario(${a.id})">✕</button>
@@ -366,5 +404,302 @@ function mostrarNotificacao(titulo, mensagem) {
     }
 }
 
+// Funções de Parentesco
+function obterEmojiParentesco(parentesco) {
+    const emojis = {
+        'pai': '👨', 'mae': '👩', 'irmao': '👦', 'irma': '👧',
+        'filho': '👶', 'filha': '👶', 'avo': '👴', 'avoa': '👵',
+        'tio': '🧔', 'tia': '👱‍♀️', 'primo': '👨‍🦱', 'prima': '👩‍🦱',
+        'sobrinho': '👦', 'sobrinha': '👧', 'neto': '👶', 'neta': '👶',
+        'marido': '🤵', 'esposa': '👰', 'namorado': '💑', 'namorada': '💑',
+        'noivo': '💍', 'noiva': '💍',
+        'amigo': '👤', 'amiga': '👤', 'melhor_amigo': '⭐', 'melhor_amiga': '⭐',
+        'cunhado': '🧑', 'cunhada': '👩', 'sogro': '👨‍🦳', 'sogra': '👩‍🦳',
+        'genro': '🤵', 'nora': '👰',
+        'padrinho': '🤵', 'madrinha': '👰', 'afilhado': '👦', 'afilhada': '👧',
+        'colega': '👥', 'vizinho': '🏠', 'vizinha': '🏠',
+        'cliente': '💼', 'chefe': '👔', 'funcionario': '👨‍💼', 
+        'colega_trabalho': '💻', 'parceiro': '🤝',
+        'professor': '👨‍🏫', 'aluno': '🎓', 'mentor': '🧑‍🏫',
+        'outro': '👤'
+    };
+    return emojis[parentesco] || '👤';
+}
+
+function obterTextoParentesco(parentesco) {
+    const textos = {
+        'pai': 'Pai', 'mae': 'Mãe', 'irmao': 'Irmão', 'irma': 'Irmã',
+        'filho': 'Filho', 'filha': 'Filha', 'avo': 'Avô', 'avoa': 'Avó',
+        'tio': 'Tio', 'tia': 'Tia', 'primo': 'Primo', 'prima': 'Prima',
+        'sobrinho': 'Sobrinho', 'sobrinha': 'Sobrinha', 'neto': 'Neto', 'neta': 'Neta',
+        'marido': 'Marido', 'esposa': 'Esposa', 'namorado': 'Namorado', 'namorada': 'Namorada',
+        'noivo': 'Noivo', 'noiva': 'Noiva',
+        'amigo': 'Amigo', 'amiga': 'Amiga', 'melhor_amigo': 'Melhor Amigo', 'melhor_amiga': 'Melhor Amiga',
+        'cunhado': 'Cunhado', 'cunhada': 'Cunhada', 'sogro': 'Sogro', 'sogra': 'Sogra',
+        'genro': 'Genro', 'nora': 'Nora',
+        'padrinho': 'Padrinho', 'madrinha': 'Madrinha', 'afilhado': 'Afilhado', 'afilhada': 'Afilhada',
+        'colega': 'Colega', 'vizinho': 'Vizinho', 'vizinha': 'Vizinha',
+        'cliente': 'Cliente', 'chefe': 'Chefe', 'funcionario': 'Funcionário',
+        'colega_trabalho': 'Colega de Trabalho', 'parceiro': 'Parceiro',
+        'professor': 'Professor', 'aluno': 'Aluno', 'mentor': 'Mentor',
+        'outro': 'Outro'
+    };
+    return textos[parentesco] || 'Pessoa';
+}
+
+function obterTratamento(parentesco) {
+    const tratamentos = {
+        'pai': 'querido pai', 'mae': 'querida mãe', 'irmao': 'mano', 'irma': 'mana',
+        'filho': 'filho querido', 'filha': 'filha querida', 'avo': 'vovô', 'avoa': 'vovó',
+        'tio': 'tio', 'tia': 'tia', 'primo': 'primo', 'prima': 'prima',
+        'sobrinho': 'sobrinho', 'sobrinha': 'sobrinha', 'neto': 'netinho', 'neta': 'netinha',
+        'marido': 'amor', 'esposa': 'amor', 'namorado': 'amor', 'namorada': 'amor',
+        'noivo': 'amor', 'noiva': 'amor',
+        'amigo': 'amigo', 'amiga': 'amiga', 'melhor_amigo': 'melhor amigo', 'melhor_amiga': 'melhor amiga',
+        'cunhado': 'cunhado', 'cunhada': 'cunhada', 'sogro': 'sogro', 'sogra': 'sogra',
+        'genro': 'genro', 'nora': 'nora',
+        'padrinho': 'padrinho', 'madrinha': 'madrinha', 'afilhado': 'afilhado', 'afilhada': 'afilhada',
+        'colega': 'colega', 'vizinho': 'vizinho', 'vizinha': 'vizinha',
+        'cliente': 'cliente', 'chefe': 'chefe', 'funcionario': 'funcionário',
+        'colega_trabalho': 'colega', 'parceiro': 'parceiro',
+        'professor': 'professor', 'aluno': 'aluno', 'mentor': 'mentor',
+        'outro': ''
+    };
+    return tratamentos[parentesco] || '';
+}
+
+// Funções de Envio de Mensagens
+function enviarWhatsApp(telefone, nome, tipo, dias, parentesco = '') {
+    let mensagem = '';
+    const tratamento = obterTratamento(parentesco);
+    
+    if (tipo === 'aniversario') {
+        if (dias === 0) {
+            if (tratamento) {
+                mensagem = `Olá, ${tratamento}! 🎉🎂 Feliz aniversário! Desejo um dia maravilhoso e cheio de felicidades! Você é muito especial! 🎁✨`;
+            } else {
+                mensagem = `Olá ${nome}! 🎉🎂 Feliz aniversário! Desejo um dia maravilhoso e cheio de felicidades! 🎁✨`;
+            }
+        } else if (dias === 1) {
+            if (tratamento) {
+                mensagem = `Olá, ${tratamento}! 🎉 Vim desejar um feliz aniversário antecipado! Amanhã é o seu dia especial! 🎂🎁`;
+            } else {
+                mensagem = `Olá ${nome}! 🎉 Vim desejar um feliz aniversário antecipado! Amanhã é o seu dia especial! 🎂🎁`;
+            }
+        } else {
+            mensagem = `Olá ${nome}! Seu aniversário está chegando (faltam ${dias} dias)! Já estou na expectativa para comemorar! 🎉`;
+        }
+    }
+    
+    // Formatar telefone (remover caracteres especiais)
+    const telefoneFormatado = telefone.replace(/\D/g, '');
+    
+    // Codificar mensagem para URL
+    const mensagemCodificada = encodeURIComponent(mensagem);
+    
+    // Abrir WhatsApp
+    window.open(`https://wa.me/55${telefoneFormatado}?text=${mensagemCodificada}`, '_blank');
+}
+
+function enviarEmail(email, nome, tipo, dias, parentesco = '') {
+    let assunto = '';
+    let corpo = '';
+    const tratamento = obterTratamento(parentesco);
+    
+    if (tipo === 'aniversario') {
+        if (dias === 0) {
+            assunto = `Feliz Aniversário, ${nome}!`;
+            if (tratamento) {
+                corpo = `Olá, ${tratamento}!\n\n🎉🎂 Feliz aniversário! \n\nDesejo um dia maravilhoso e cheio de felicidades!\nVocê é muito especial e merece todas as coisas boas!\nQue este novo ano de vida seja repleto de conquistas, saúde e momentos especiais!\n\n🎁✨ Com muito carinho!`;
+            } else {
+                corpo = `Olá ${nome}!\n\n🎉🎂 Feliz aniversário! \n\nDesejo um dia maravilhoso e cheio de felicidades!\nQue este novo ano de vida seja repleto de conquistas, saúde e momentos especiais!\n\n🎁✨ Um grande abraço!`;
+            }
+        } else if (dias === 1) {
+            assunto = `Feliz Aniversário Antecipado, ${nome}!`;
+            corpo = `Olá ${nome}!\n\n🎉 Vim desejar um feliz aniversário antecipado!\nAmanhã é o seu dia especial!\n\n🎂🎁 Aproveite muito!`;
+        } else {
+            assunto = `Seu aniversário está chegando!`;
+            corpo = `Olá ${nome}!\n\nSeu aniversário está chegando (faltam ${dias} dias)!\nJá estou na expectativa para comemorar!\n\n🎉 Até lá!`;
+        }
+    }
+    
+    // Codificar para URL
+    const assuntoCodificado = encodeURIComponent(assunto);
+    const corpoCodificado = encodeURIComponent(corpo);
+    
+    // Abrir cliente de email
+    window.location.href = `mailto:${email}?subject=${assuntoCodificado}&body=${corpoCodificado}`;
+}
+
+// Sistema de Envio Automático
+let mensagensPendentes = [];
+
+function verificarMensagensPendentes() {
+    mensagensPendentes = [];
+    
+    // Verificar aniversários
+    aniversarios.forEach(a => {
+        if (!a.telefone && !a.email) return;
+        
+        const info = calcularDiasAteAniversario(a.data);
+        const dias = info.dias;
+        
+        // Verificar se já foi enviado hoje
+        const enviadosHoje = JSON.parse(localStorage.getItem('mensagensEnviadas') || '{}');
+        const chave = `aniversario_${a.id}_${new Date().toDateString()}`;
+        
+        if (enviadosHoje[chave]) return;
+        
+        if (dias === 0 || dias === 1 || dias <= 7) {
+            let mensagem = '';
+            const tratamento = obterTratamento(a.parentesco || '');
+            
+            if (dias === 0) {
+                if (tratamento) {
+                    mensagem = `Olá, ${tratamento}! 🎉🎂 Feliz aniversário! Desejo um dia maravilhoso e cheio de felicidades! Você é muito especial! 🎁✨`;
+                } else {
+                    mensagem = `Olá ${a.nome}! 🎉🎂 Feliz aniversário! Desejo um dia maravilhoso e cheio de felicidades! 🎁✨`;
+                }
+            } else if (dias === 1) {
+                if (tratamento) {
+                    mensagem = `Olá, ${tratamento}! 🎉 Vim desejar um feliz aniversário antecipado! Amanhã é o seu dia especial! 🎂🎁`;
+                } else {
+                    mensagem = `Olá ${a.nome}! 🎉 Vim desejar um feliz aniversário antecipado! Amanhã é o seu dia especial! 🎂🎁`;
+                }
+            } else {
+                mensagem = `Olá ${a.nome}! Seu aniversário está chegando (faltam ${dias} dias)! Já estou na expectativa para comemorar! 🎉`;
+            }
+            
+            mensagensPendentes.push({
+                id: a.id,
+                tipo: 'aniversario',
+                nome: a.nome,
+                telefone: a.telefone,
+                email: a.email,
+                mensagem: mensagem,
+                dias: dias,
+                urgencia: dias <= 1 ? 'alta' : 'normal'
+            });
+        }
+    });
+    
+    atualizarBotaoEnvioAutomatico();
+}
+
+function criarBotaoEnvioAutomatico() {
+    const botaoExistente = document.getElementById('btn-envio-automatico');
+    if (botaoExistente) return;
+    
+    const botao = document.createElement('button');
+    botao.id = 'btn-envio-automatico';
+    botao.className = 'btn-envio-auto';
+    botao.style.display = 'none';
+    botao.innerHTML = '📤 Envio Automático <span class="badge">0</span>';
+    botao.onclick = abrirModalEnvio;
+    
+    document.body.appendChild(botao);
+}
+
+function atualizarBotaoEnvioAutomatico() {
+    const botao = document.getElementById('btn-envio-automatico');
+    if (!botao) return;
+    
+    const quantidade = mensagensPendentes.length;
+    
+    if (quantidade > 0) {
+        botao.style.display = 'block';
+        botao.querySelector('.badge').textContent = quantidade;
+    } else {
+        botao.style.display = 'none';
+    }
+}
+
+function abrirModalEnvio() {
+    const modal = document.getElementById('modal-envio');
+    const modalMensagens = document.getElementById('modal-mensagens');
+    
+    if (mensagensPendentes.length === 0) {
+        alert('Não há mensagens pendentes para envio.');
+        return;
+    }
+    
+    modalMensagens.innerHTML = mensagensPendentes.map(m => `
+        <div class="mensagem-item">
+            <strong>📱 ${m.nome}</strong>
+            <div style="font-size: 0.9em; color: #666; margin-top: 5px;">
+                ${m.telefone ? `WhatsApp: ${m.telefone}` : ''}
+                ${m.email ? ` | Email: ${m.email}` : ''}
+            </div>
+            <div class="mensagem-preview">${m.mensagem}</div>
+        </div>
+    `).join('');
+    
+    modal.classList.add('active');
+}
+
+function fecharModal() {
+    const modal = document.getElementById('modal-envio');
+    modal.classList.remove('active');
+}
+
+function confirmarEnvioAutomatico() {
+    if (mensagensPendentes.length === 0) {
+        fecharModal();
+        return;
+    }
+    
+    let enviadas = 0;
+    const enviadosHoje = JSON.parse(localStorage.getItem('mensagensEnviadas') || '{}');
+    
+    mensagensPendentes.forEach(m => {
+        // Registrar como enviada
+        const chave = `${m.tipo}_${m.id}_${new Date().toDateString()}`;
+        enviadosHoje[chave] = {
+            data: new Date().toISOString(),
+            nome: m.nome,
+            mensagem: m.mensagem
+        };
+        
+        // Enviar pelo WhatsApp (abre em nova aba)
+        if (m.telefone) {
+            const telefoneFormatado = m.telefone.replace(/\D/g, '');
+            const mensagemCodificada = encodeURIComponent(m.mensagem);
+            
+            setTimeout(() => {
+                window.open(`https://wa.me/55${telefoneFormatado}?text=${mensagemCodificada}`, '_blank');
+            }, enviadas * 1000); // Delay para não abrir todas de uma vez
+            
+            enviadas++;
+        }
+        
+        // Enviar por email
+        if (m.email) {
+            const assunto = m.dias === 0 ? `Feliz Aniversário, ${m.nome}!` : `Mensagem de Aniversário`;
+            const assuntoCodificado = encodeURIComponent(assunto);
+            const corpoCodificado = encodeURIComponent(m.mensagem);
+            
+            setTimeout(() => {
+                window.open(`mailto:${m.email}?subject=${assuntoCodificado}&body=${corpoCodificado}`, '_blank');
+            }, enviadas * 1000);
+            
+            enviadas++;
+        }
+    });
+    
+    // Salvar registros de envio
+    localStorage.setItem('mensagensEnviadas', JSON.stringify(enviadosHoje));
+    
+    // Limpar pendentes
+    mensagensPendentes = [];
+    atualizarBotaoEnvioAutomatico();
+    
+    fecharModal();
+    
+    alert(`✅ ${enviadas} mensagem(ns) em processo de envio!\n\nAs abas do WhatsApp e/ou email serão abertas automaticamente.`);
+}
+
 // Atualizar a cada minuto
-setInterval(atualizarInterface, 60000);
+setInterval(() => {
+    atualizarInterface();
+    verificarMensagensPendentes();
+}, 60000);

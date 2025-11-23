@@ -26,6 +26,8 @@
                 <input type="text" id="pagamento-descricao" placeholder="Descrição (ex: Aluguel)">
                 <input type="number" id="pagamento-dia" placeholder="Dia do mês (1-31)" min="1" max="31">
                 <input type="number" id="pagamento-valor" placeholder="Valor (opcional)" step="0.01">
+                <input type="tel" id="pagamento-telefone" placeholder="Telefone/WhatsApp (opcional)">
+                <input type="email" id="pagamento-email" placeholder="Email (opcional)">
                 <button onclick="adicionarPagamento()">Adicionar</button>
             </div>
 
@@ -43,6 +45,77 @@
                 <h2>Adicionar Aniversário</h2>
                 <input type="text" id="aniversario-nome" placeholder="Nome da pessoa">
                 <input type="date" id="aniversario-data">
+                <select id="aniversario-parentesco">
+                    <option value="">Selecione o parentesco</option>
+                    <optgroup label="👨‍👩‍👧‍👦 Família Direta">
+                        <option value="pai">👨 Pai</option>
+                        <option value="mae">👩 Mãe</option>
+                        <option value="irmao">👦 Irmão</option>
+                        <option value="irma">👧 Irmã</option>
+                        <option value="filho">👶 Filho</option>
+                        <option value="filha">👶 Filha</option>
+                    </optgroup>
+                    <optgroup label="👴👵 Avós e Netos">
+                        <option value="avo">👴 Avô</option>
+                        <option value="avoa">👵 Avó</option>
+                        <option value="neto">👶 Neto</option>
+                        <option value="neta">👶 Neta</option>
+                    </optgroup>
+                    <optgroup label="👨‍👩‍👧 Família Estendida">
+                        <option value="tio">🧔 Tio</option>
+                        <option value="tia">👱‍♀️ Tia</option>
+                        <option value="primo">👨‍🦱 Primo</option>
+                        <option value="prima">👩‍🦱 Prima</option>
+                        <option value="sobrinho">👦 Sobrinho</option>
+                        <option value="sobrinha">👧 Sobrinha</option>
+                    </optgroup>
+                    <optgroup label="💑 Relacionamentos">
+                        <option value="marido">🤵 Marido</option>
+                        <option value="esposa">👰 Esposa</option>
+                        <option value="namorado">💑 Namorado</option>
+                        <option value="namorada">💑 Namorada</option>
+                        <option value="noivo">💍 Noivo</option>
+                        <option value="noiva">💍 Noiva</option>
+                    </optgroup>
+                    <optgroup label="👨‍👩‍👧 Família Política">
+                        <option value="sogro">👨‍🦳 Sogro</option>
+                        <option value="sogra">👩‍🦳 Sogra</option>
+                        <option value="cunhado">🧑 Cunhado</option>
+                        <option value="cunhada">👩 Cunhada</option>
+                        <option value="genro">🤵 Genro</option>
+                        <option value="nora">👰 Nora</option>
+                    </optgroup>
+                    <optgroup label="🤝 Padrinhos e Afilhados">
+                        <option value="padrinho">🤵 Padrinho</option>
+                        <option value="madrinha">👰 Madrinha</option>
+                        <option value="afilhado">👦 Afilhado</option>
+                        <option value="afilhada">👧 Afilhada</option>
+                    </optgroup>
+                    <optgroup label="👥 Amizades e Social">
+                        <option value="amigo">👤 Amigo</option>
+                        <option value="amiga">👤 Amiga</option>
+                        <option value="melhor_amigo">⭐ Melhor Amigo</option>
+                        <option value="melhor_amiga">⭐ Melhor Amiga</option>
+                        <option value="colega">👥 Colega</option>
+                        <option value="vizinho">🏠 Vizinho</option>
+                        <option value="vizinha">🏠 Vizinha</option>
+                    </optgroup>
+                    <optgroup label="💼 Profissional">
+                        <option value="cliente">💼 Cliente</option>
+                        <option value="chefe">👔 Chefe</option>
+                        <option value="funcionario">👨‍💼 Funcionário</option>
+                        <option value="colega_trabalho">💻 Colega de Trabalho</option>
+                        <option value="parceiro">🤝 Parceiro de Negócios</option>
+                    </optgroup>
+                    <optgroup label="🎓 Outros">
+                        <option value="professor">👨‍🏫 Professor</option>
+                        <option value="aluno">🎓 Aluno</option>
+                        <option value="mentor">🧑‍🏫 Mentor</option>
+                        <option value="outro">👤 Outro</option>
+                    </optgroup>
+                </select>
+                <input type="tel" id="aniversario-telefone" placeholder="Telefone/WhatsApp">
+                <input type="email" id="aniversario-email" placeholder="Email (opcional)">
                 <button onclick="adicionarAniversario()">Adicionar</button>
             </div>
 
@@ -51,6 +124,18 @@
             <div class="lista">
                 <h3>Aniversários</h3>
                 <div id="lista-aniversarios"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Envio -->
+    <div id="modal-envio" class="modal">
+        <div class="modal-content">
+            <h3>📤 Envio Automático de Mensagens</h3>
+            <div id="modal-mensagens"></div>
+            <div class="modal-actions">
+                <button class="btn-confirmar" onclick="confirmarEnvioAutomatico()">✓ Enviar Todas</button>
+                <button class="btn-cancelar" onclick="fecharModal()">✕ Cancelar</button>
             </div>
         </div>
     </div>

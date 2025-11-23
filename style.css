@@ -104,7 +104,8 @@ header p {
     font-size: 1.5em;
 }
 
-.add-form input {
+.add-form input,
+.add-form select {
     width: 100%;
     padding: 12px 15px;
     margin-bottom: 15px;
@@ -112,11 +113,17 @@ header p {
     border-radius: 8px;
     font-size: 1em;
     transition: border-color 0.3s;
+    background: white;
 }
 
-.add-form input:focus {
+.add-form input:focus,
+.add-form select:focus {
     outline: none;
     border-color: #2c5aa0;
+}
+
+.add-form select {
+    cursor: pointer;
 }
 
 .add-form button {
@@ -257,11 +264,187 @@ header p {
     background: #c82333;
 }
 
+.botoes-contato {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.btn-whatsapp,
+.btn-email {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9em;
+    transition: all 0.3s;
+}
+
+.btn-whatsapp {
+    background: #25D366;
+    color: white;
+}
+
+.btn-whatsapp:hover {
+    background: #1da851;
+    transform: translateY(-2px);
+}
+
+.btn-email {
+    background: #4285f4;
+    color: white;
+}
+
+.btn-email:hover {
+    background: #2a75f3;
+    transform: translateY(-2px);
+}
+
 .vazio {
     text-align: center;
     padding: 40px;
     color: #999;
     font-size: 1.1em;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    animation: fadeIn 0.3s;
+}
+
+.modal.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-content h3 {
+    margin-bottom: 20px;
+    color: #2c5aa0;
+    font-size: 1.5em;
+}
+
+#modal-mensagens {
+    margin-bottom: 20px;
+}
+
+.mensagem-item {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border-left: 4px solid #2c5aa0;
+}
+
+.mensagem-item strong {
+    color: #2c5aa0;
+}
+
+.mensagem-preview {
+    margin-top: 8px;
+    padding: 10px;
+    background: white;
+    border-radius: 5px;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btn-confirmar,
+.btn-cancelar {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1em;
+    transition: all 0.3s;
+}
+
+.btn-confirmar {
+    background: #28a745;
+    color: white;
+}
+
+.btn-confirmar:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+
+.btn-cancelar {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-cancelar:hover {
+    background: #5a6268;
+}
+
+.btn-envio-auto {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 50px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+    transition: all 0.3s;
+    z-index: 100;
+}
+
+.btn-envio-auto:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.5);
+}
+
+.btn-envio-auto .badge {
+    background: #dc3545;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 0.8em;
+    margin-left: 5px;
 }
 
 @media (max-width: 600px) {
@@ -277,5 +460,12 @@ header p {
 
     .item-dias {
         margin-right: 0;
+    }
+    
+    .btn-envio-auto {
+        bottom: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        font-size: 0.9em;
     }
 }
