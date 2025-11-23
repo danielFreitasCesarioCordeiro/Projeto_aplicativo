@@ -16,6 +16,7 @@
 
         <div class="tabs">
             <button class="tab-btn active" data-tab="pagamentos">💰 Pagamentos</button>
+            <button class="tab-btn" data-tab="recebimentos">💵 Recebimentos</button>
             <button class="tab-btn" data-tab="aniversarios">🎂 Aniversários</button>
         </div>
 
@@ -36,6 +37,44 @@
             <div class="lista">
                 <h3>Meus Pagamentos</h3>
                 <div id="lista-pagamentos"></div>
+            </div>
+        </div>
+
+        <!-- Seção de Recebimentos -->
+        <div id="recebimentos" class="tab-content">
+            <div class="add-form">
+                <h2>Adicionar Recebimento</h2>
+                <input type="text" id="recebimento-descricao" placeholder="Descrição (ex: Salário, Aluguel)">
+                <input type="number" id="recebimento-dia" placeholder="Dia do mês (1-31)" min="1" max="31">
+                <input type="number" id="recebimento-valor" placeholder="Valor esperado" step="0.01">
+                <select id="recebimento-tipo">
+                    <option value="">Selecione o tipo</option>
+                    <option value="salario">💼 Salário</option>
+                    <option value="freelance">💻 Freelance</option>
+                    <option value="aluguel">🏠 Aluguel Recebido</option>
+                    <option value="venda">💸 Venda</option>
+                    <option value="servico">🔧 Serviço</option>
+                    <option value="investimento">📈 Investimento</option>
+                    <option value="pensao">💵 Pensão</option>
+                    <option value="comissao">🎯 Comissão</option>
+                    <option value="bonus">🎁 Bônus</option>
+                    <option value="outro">💰 Outro</option>
+                </select>
+                <input type="text" id="recebimento-pagador" placeholder="Pagador (opcional)">
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="recebimento-recorrente" checked>
+                        <span>Recebimento recorrente (todo mês)</span>
+                    </label>
+                </div>
+                <button onclick="adicionarRecebimento()">Adicionar</button>
+            </div>
+
+            <div class="alertas" id="alertas-recebimentos"></div>
+
+            <div class="lista">
+                <h3>Meus Recebimentos</h3>
+                <div id="lista-recebimentos"></div>
             </div>
         </div>
 

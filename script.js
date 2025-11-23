@@ -1,5 +1,6 @@
 // Gerenciamento de Dados
 let pagamentos = JSON.parse(localStorage.getItem('pagamentos')) || [];
+let recebimentos = JSON.parse(localStorage.getItem('recebimentos')) || [];
 let aniversarios = JSON.parse(localStorage.getItem('aniversarios')) || [];
 
 // Inicialização
@@ -75,6 +76,123 @@ function removerPagamento(id) {
 
 function salvarPagamentos() {
     localStorage.setItem('pagamentos', JSON.stringify(pagamentos));
+}
+
+// Funções de Recebimento
+function adicionarRecebimento() {
+    const descricao = document.getElementById('recebimento-descricao').value.trim();
+    const dia = parseInt(document.getElementById('recebimento-dia').value);
+    const valor = parseFloat(document.getElementById('recebimento-valor').value);
+    const tipo = document.getElementById('recebimento-tipo').value;
+    const pagador = document.getElementById('recebimento-pagador').value.trim();
+    const recorrente = document.getElementById('recebimento-recorrente').checked;
+    
+    if (!descricao || !dia || dia < 1 || dia > 31) {
+        alert('Por favor, preencha a descrição e um dia válido (1-31)');
+        return;
+    }
+    
+    if (!valor || valor <= 0) {
+        alert('Por favor, preencha um valor válido');
+        return;
+    }
+    
+    if (!tipo) {
+        alert('Por favor, selecione o tipo de recebimento');
+        return;
+    }
+    
+    const recebimento = {
+        id: Date.now(),
+        descricao: descricao,
+        dia: dia,
+        valor: valor,
+        tipo: tipo,
+        pagador: pagador || null,
+        recorrente: recorrente,
+        recebido: false,
+        dataRecebimento: null
+    };
+    
+    recebimentos.push(recebimento);
+    salvarRecebimentos();
+    
+    // Limpar campos
+    document.getElementById('recebimento-descricao').value = '';
+    document.getElementById('recebimento-dia').value = '';
+    document.getElementById('recebimento-valor').value = '';
+    document.getElementById('recebimento-tipo').value = '';
+    document.getElementById('recebimento-pagador').value = '';
+    document.getElementById('recebimento-recorrente').checked = true;
+    
+    atualizarInterface();
+}
+
+function removerRecebimento(id) {
+    if (confirm('Deseja realmente remover este recebimento?')) {
+        recebimentos = recebimentos.filter(r => r.id !== id);
+        salvarRecebimentos();
+        atualizarInterface();
+    }
+}
+
+function marcarComoRecebido(id) {
+    const recebimento = recebimentos.find(r => r.id === id);
+    if (recebimento) {
+        recebimento.recebido = true;
+        recebimento.dataRecebimento = new Date().toISOString();
+        salvarRecebimentos();
+        atualizarInterface();
+        
+        // Mostrar mensagem de sucesso
+        alert(`✅ Recebimento de ${recebimento.descricao} marcado como recebido!\nValor: R$ ${recebimento.valor.toFixed(2)}`);
+    }
+}
+
+function desmarcarRecebido(id) {
+    const recebimento = recebimentos.find(r => r.id === id);
+    if (recebimento) {
+        recebimento.recebido = false;
+        recebimento.dataRecebimento = null;
+        salvarRecebimentos();
+        atualizarInterface();
+    }
+}
+
+function salvarRecebimentos() {
+    localStorage.setItem('recebimentos', JSON.stringify(recebimentos));
+}
+
+function obterEmojiTipoRecebimento(tipo) {
+    const emojis = {
+        'salario': '💼',
+        'freelance': '💻',
+        'aluguel': '🏠',
+        'venda': '💸',
+        'servico': '🔧',
+        'investimento': '📈',
+        'pensao': '💵',
+        'comissao': '🎯',
+        'bonus': '🎁',
+        'outro': '💰'
+    };
+    return emojis[tipo] || '💰';
+}
+
+function obterTextoTipoRecebimento(tipo) {
+    const textos = {
+        'salario': 'Salário',
+        'freelance': 'Freelance',
+        'aluguel': 'Aluguel',
+        'venda': 'Venda',
+        'servico': 'Serviço',
+        'investimento': 'Investimento',
+        'pensao': 'Pensão',
+        'comissao': 'Comissão',
+        'bonus': 'Bônus',
+        'outro': 'Outro'
+    };
+    return textos[tipo] || 'Outro';
 }
 
 // Funções de Aniversário
@@ -180,8 +298,10 @@ function formatarData(dataStr) {
 // Atualização da Interface
 function atualizarInterface() {
     atualizarListaPagamentos();
+    atualizarListaRecebimentos();
     atualizarListaAniversarios();
     atualizarAlertas();
+    verificarRecebimentosDoMes();
 }
 
 function atualizarListaPagamentos() {
@@ -293,9 +413,142 @@ function atualizarListaAniversarios() {
     }).join('');
 }
 
+function atualizarListaRecebimentos() {
+    const lista = document.getElementById('lista-recebimentos');
+    
+    if (recebimentos.length === 0) {
+        lista.innerHTML = '<div class="vazio">Nenhum recebimento cadastrado</div>';
+        return;
+    }
+    
+    // Ordenar por dias restantes
+    const recebimentosOrdenados = [...recebimentos].sort((a, b) => {
+        return calcularDiasAtePagamento(a.dia) - calcularDiasAtePagamento(b.dia);
+    });
+    
+    lista.innerHTML = recebimentosOrdenados.map(r => {
+        const dias = calcularDiasAtePagamento(r.dia);
+        let classeUrgencia = '';
+        let textoDias = '';
+        
+        if (dias === 0) {
+            classeUrgencia = 'hoje';
+            textoDias = 'HOJE';
+        } else if (dias === 1) {
+            classeUrgencia = 'proximo';
+            textoDias = 'AMANHÃ';
+        } else if (dias <= 3) {
+            classeUrgencia = 'proximo';
+            textoDias = `${dias} dias`;
+        } else {
+            textoDias = `${dias} dias`;
+        }
+        
+        const emojiTipo = obterEmojiTipoRecebimento(r.tipo);
+        const textoTipo = obterTextoTipoRecebimento(r.tipo);
+        
+        const statusClass = r.recebido ? 'item-recebido' : '';
+        const btnAcao = r.recebido 
+            ? `<button class="btn-desmarcar" onclick="desmarcarRecebido(${r.id})" title="Desmarcar como recebido">↩️</button>`
+            : `<button class="btn-recebido" onclick="marcarComoRecebido(${r.id})" title="Marcar como recebido">✓</button>`;
+        
+        return `
+            <div class="item ${statusClass}">
+                <div class="item-info">
+                    <div class="item-titulo">${emojiTipo} ${r.descricao}</div>
+                    <div class="item-detalhes">
+                        ${textoTipo} • Dia ${r.dia} • R$ ${r.valor.toFixed(2)}
+                        ${r.pagador ? ` • ${r.pagador}` : ''}
+                        ${r.recorrente ? ' • 🔄 Recorrente' : ''}
+                        ${r.recebido ? ` • <span class="status-recebido">✅ Recebido</span>` : ''}
+                    </div>
+                </div>
+                ${!r.recebido ? `<span class="item-dias ${classeUrgencia}">${textoDias}</span>` : ''}
+                <div class="item-acoes">
+                    ${btnAcao}
+                    <button class="btn-remover" onclick="removerRecebimento(${r.id})">✕</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function verificarRecebimentosDoMes() {
+    const hoje = new Date();
+    const mesAtual = hoje.getMonth();
+    const anoAtual = hoje.getFullYear();
+    
+    recebimentos.forEach(r => {
+        if (r.recorrente && r.recebido) {
+            const dataRecebimento = r.dataRecebimento ? new Date(r.dataRecebimento) : null;
+            
+            // Se foi recebido em mês anterior, resetar para o novo mês
+            if (dataRecebimento && (dataRecebimento.getMonth() !== mesAtual || dataRecebimento.getFullYear() !== anoAtual)) {
+                r.recebido = false;
+                r.dataRecebimento = null;
+            }
+        }
+    });
+    
+    salvarRecebimentos();
+}
+
 function atualizarAlertas() {
     atualizarAlertasPagamentos();
+    atualizarAlertasRecebimentos();
     atualizarAlertasAniversarios();
+}
+
+function atualizarAlertasRecebimentos() {
+    const alertasDiv = document.getElementById('alertas-recebimentos');
+    const alertas = [];
+    
+    recebimentos.forEach(r => {
+        if (r.recebido) return; // Não alertar se já foi recebido
+        
+        const dias = calcularDiasAtePagamento(r.dia);
+        
+        if (dias === 0) {
+            alertas.push({
+                tipo: 'hoje',
+                mensagem: `💰 Recebimento HOJE: ${r.descricao} - R$ ${r.valor.toFixed(2)}`
+            });
+        } else if (dias === 1) {
+            alertas.push({
+                tipo: 'proximo',
+                mensagem: `📅 Recebimento AMANHÃ: ${r.descricao} - R$ ${r.valor.toFixed(2)}`
+            });
+        } else if (dias <= 3) {
+            alertas.push({
+                tipo: 'proximo',
+                mensagem: `⏰ Faltam ${dias} dias: ${r.descricao} - R$ ${r.valor.toFixed(2)}`
+            });
+        }
+    });
+    
+    // Calcular total a receber no mês
+    const totalPendente = recebimentos
+        .filter(r => !r.recebido)
+        .reduce((sum, r) => sum + r.valor, 0);
+    
+    const totalRecebido = recebimentos
+        .filter(r => r.recebido)
+        .reduce((sum, r) => sum + r.valor, 0);
+    
+    if (recebimentos.length > 0) {
+        alertas.push({
+            tipo: 'hoje',
+            mensagem: `📊 Resumo: R$ ${totalRecebido.toFixed(2)} recebido | R$ ${totalPendente.toFixed(2)} pendente | Total: R$ ${(totalRecebido + totalPendente).toFixed(2)}`
+        });
+    }
+    
+    if (alertas.length === 0) {
+        alertasDiv.innerHTML = '';
+    } else {
+        alertasDiv.innerHTML = alertas.map(a => 
+            `<div class="alerta ${a.tipo}">${a.mensagem}</div>`
+        ).join('');
+    }
 }
 
 function atualizarAlertasPagamentos() {
